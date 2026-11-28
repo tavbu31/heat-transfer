@@ -1,0 +1,76 @@
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from matplotlib.figure import Figure
+from PySide6.QtWidgets import (
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+
+class GraphWindow(QWidget):
+    def __init__(self, main_window=None):
+        super().__init__()
+        self.main_window = main_window
+        self.setupUI()
+
+    def setupUI(self):
+        self.setWindowTitle("Temperature Graphs")
+        self.setStyleSheet(
+            """
+            QWidget {
+                color: #f1f5f9;
+                background-color: #1e293b;
+                font-size: 13px;
+            }
+            QComboBox, QPushButton {
+                color: #f8fafc;
+                background-color: #334155;
+                border: 1px solid #64748b;
+                padding: 6px 10px;
+            }
+            QComboBox QAbstractItemView {
+                color: #f8fafc;
+                background-color: #334155;
+                selection-background-color: #0369a1;
+            }
+            """
+        )
+
+        self.figure = Figure(facecolor="#1e293b")
+        self.ax = self.figure.add_subplot(111)
+        self.ax.set_facecolor("#0f172a")
+        self.ax.set_xlabel("Time (s)", color="#f1f5f9")
+        self.ax.set_ylabel("Temperature (°C)", color="#f1f5f9")
+        self.ax.tick_params(axis="both", colors="#cbd5e1")
+        for spine in self.ax.spines.values():
+            spine.set_color("#94a3b8")
+
+        self.canvas = FigureCanvasQTAgg(self.figure)
+        self.canvas.setStyleSheet("background-color: #1e293b;")
+
+        body_label = QLabel("Body")
+        self.body_combo = QComboBox()
+        self.body_combo.addItems(["Body 1", "Body 2"])
+
+        body_selection_layout = QHBoxLayout()
+        body_selection_layout.addWidget(body_label)
+        body_selection_layout.addWidget(self.body_combo)
+
+        self.draw_button = QPushButton("Draw")
+        self.clear_button = QPushButton("Clear")
+        self.export_button = QPushButton("Export CSV")
+
+        buttons_layout = QHBoxLayout()
+        buttons_layout.addWidget(self.draw_button)
+        buttons_layout.addWidget(self.clear_button)
+        buttons_layout.addWidget(self.export_button)
+
+        main_layout = QVBoxLayout()
+        main_layout.setContentsMargins(12, 12, 12, 12)
+        main_layout.addWidget(self.canvas)
+        main_layout.addLayout(body_selection_layout)
+        main_layout.addLayout(buttons_layout)
+        self.setLayout(main_layout)
