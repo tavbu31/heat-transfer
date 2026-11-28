@@ -325,7 +325,7 @@ class HeatTransfer(QWidget):
         main_layout.addLayout(center_layout)
         main_layout.addLayout(body2_layout)
         self.setLayout(main_layout)
-        self.resize(800, 470)
+        self.resize(800, 474)
 
         self.about_button.clicked.connect(self.show_about)
         self.graph_button.clicked.connect(self.show_graph)

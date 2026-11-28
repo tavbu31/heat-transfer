@@ -22,35 +22,41 @@ class GraphWindow(QWidget):
         self.setStyleSheet(
             """
             QWidget {
-                color: #f1f5f9;
-                background-color: #1e293b;
+                color: #111111;
+                background-color: #eeeeee;
                 font-size: 13px;
             }
-            QComboBox, QPushButton {
-                color: #f8fafc;
-                background-color: #334155;
-                border: 1px solid #64748b;
+            QComboBox {
+                color: #111111;
+                background-color: #ffffff;
+                border: 1px solid #a6a6a6;
                 padding: 6px 10px;
             }
+            QPushButton {
+                color: #111111;
+                background-color: #dddddd;
+                border: 1px solid #777777;
+                padding: 7px 12px;
+            }
             QComboBox QAbstractItemView {
-                color: #f8fafc;
-                background-color: #334155;
-                selection-background-color: #0369a1;
+                color: #111111;
+                background-color: #ffffff;
+                selection-background-color: #b7d9f2;
             }
             """
         )
 
-        self.figure = Figure(facecolor="#1e293b")
+        self.figure = Figure(facecolor="#eeeeee")
         self.ax = self.figure.add_subplot(111)
-        self.ax.set_facecolor("#0f172a")
-        self.ax.set_xlabel("Time (s)", color="#f1f5f9")
-        self.ax.set_ylabel("Temperature (°C)", color="#f1f5f9")
-        self.ax.tick_params(axis="both", colors="#cbd5e1")
+        self.ax.set_facecolor("#eeeeee")
+        self.ax.set_xlabel("Time (s)", color="#111111")
+        self.ax.set_ylabel("Temperature (°C)", color="#111111")
+        self.ax.tick_params(axis="both", colors="#111111")
         for spine in self.ax.spines.values():
-            spine.set_color("#94a3b8")
+            spine.set_color("#777777")
 
         self.canvas = FigureCanvasQTAgg(self.figure)
-        self.canvas.setStyleSheet("background-color: #1e293b;")
+        self.canvas.setStyleSheet("background-color: #eeeeee;")
 
         body_label = QLabel("Select Body:")
         self.body_combo = QComboBox()
