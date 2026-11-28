@@ -30,12 +30,14 @@ class GraphWindow(QWidget):
                 color: #111111;
                 background-color: #ffffff;
                 border: 1px solid #a6a6a6;
+                border-radius: 6px;
                 padding: 6px 10px;
             }
             QPushButton {
                 color: #111111;
-                background-color: #dddddd;
-                border: 1px solid #777777;
+                background-color: #ffffff;
+                border: 1px solid #a6a6a6;
+                border-radius: 6px;
                 padding: 7px 12px;
             }
             QComboBox QAbstractItemView {
@@ -48,12 +50,12 @@ class GraphWindow(QWidget):
 
         self.figure = Figure(facecolor="#eeeeee")
         self.ax = self.figure.add_subplot(111)
-        self.ax.set_facecolor("#eeeeee")
+        self.ax.set_facecolor("#ffffff")
         self.ax.set_xlabel("Time (s)", color="#111111")
         self.ax.set_ylabel("Temperature (°C)", color="#111111")
-        self.ax.tick_params(axis="both", colors="#111111")
+        self.ax.tick_params(axis="both", colors="#333333")
         for spine in self.ax.spines.values():
-            spine.set_color("#777777")
+            spine.set_color("#888888")
 
         self.canvas = FigureCanvasQTAgg(self.figure)
         self.canvas.setStyleSheet("background-color: #eeeeee;")
@@ -99,6 +101,12 @@ class GraphWindow(QWidget):
 
     def clear_graph(self):
         self.ax.clear()
+        self.ax.set_facecolor("#ffffff")
+        self.ax.set_xlabel("Time (s)", color="#111111")
+        self.ax.set_ylabel("Temperature (°C)", color="#111111")
+        self.ax.tick_params(axis="both", colors="#333333")
+        for spine in self.ax.spines.values():
+            spine.set_color("#888888")
         self.canvas.draw()
 
     def export_csv(self):
