@@ -122,7 +122,9 @@ class HeatTransfer(QWidget):
         self.body1_temp = QLabel("200.0 °C")
         self.body1_temp.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.body1_temp.setFixedWidth(132)
-        self.body1_temp.setStyleSheet("background-color: #ffffff; border: 1px solid #a6a6a6; padding: 5px;")
+        self.body1_temp.setStyleSheet(
+            "color: #111111; background-color: #ffffff; border: 1px solid #a6a6a6; padding: 5px;"
+        )
         
 
         self.body1_mass = QDoubleSpinBox()
@@ -134,7 +136,7 @@ class HeatTransfer(QWidget):
 
         self.body1_hcap = QComboBox()
         for name, value in material_options:
-            self.body1_hcap.addItem(name, value)
+            self.body1_hcap.addItem(f"{name} ({value }J/kg°C) ", value)
         self.body1_hcap.setCurrentIndex(1)
         self.body1_hcap.setFixedWidth(190)
 
@@ -149,13 +151,13 @@ class HeatTransfer(QWidget):
         body1_visuals.addWidget(self.body1_slider)
         body1_visuals.addWidget(self.body1_label)
 
-        body1_temp_label = QLabel("Temp.")
+        body1_temp_label = QLabel("Temp [°C]")
         body1_temp_label.setFixedWidth(58)
         body1_temp_row = QHBoxLayout()
         body1_temp_row.addWidget(body1_temp_label)
         body1_temp_row.addWidget(self.body1_temp)
 
-        body1_mass_label = QLabel("Mass")
+        body1_mass_label = QLabel("Mass [Kg]")
         body1_mass_label.setFixedWidth(58)
         body1_mass_row = QHBoxLayout()
         body1_mass_row.addWidget(body1_mass_label)
@@ -217,7 +219,7 @@ class HeatTransfer(QWidget):
         self.graph_button = QPushButton("Graphs")
         self.about_button = QPushButton("About")
         for button in (self.start_button, self.graph_button, self.about_button):
-            button.setFixedSize(112, 42)
+            button.setFixedSize(128, 48)
 
         buttons_layout = QVBoxLayout()
         buttons_layout.addWidget(self.start_button, alignment=Qt.AlignmentFlag.AlignHCenter)
@@ -232,6 +234,7 @@ class HeatTransfer(QWidget):
         center_layout.addLayout(time_row)
         center_layout.addStretch()
         center_layout.addLayout(buttons_layout)
+        center_layout.addSpacing(86)
 
         # ---------- Body 2 ----------
         self.body2_label = QLabel()
@@ -247,6 +250,9 @@ class HeatTransfer(QWidget):
         self.body2_temp.setReadOnly(True)
         self.body2_temp.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.body2_temp.setFixedWidth(132)
+        self.body2_temp.setStyleSheet(
+            "color: #111111; background-color: #ffffff; border: 1px solid #a6a6a6; padding: 5px;"
+        )
 
         self.body2_mass = QDoubleSpinBox()
         self.body2_mass.setRange(0.01, 1000000.0)
@@ -257,7 +263,7 @@ class HeatTransfer(QWidget):
 
         self.body2_hcap = QComboBox()
         for name, value in material_options:
-            self.body2_hcap.addItem(name, value)
+            self.body2_hcap.addItem(f"{name} ({value }J/kg°C) ", value)
         self.body2_hcap.setCurrentIndex(2)
         self.body2_hcap.setFixedWidth(190)
 
@@ -272,13 +278,13 @@ class HeatTransfer(QWidget):
         body2_visuals.addWidget(self.body2_label)
         body2_visuals.addWidget(self.body2_slider)
 
-        body2_temp_label = QLabel("Temp.")
+        body2_temp_label = QLabel("Temp [°C]")
         body2_temp_label.setFixedWidth(58)
         body2_temp_row = QHBoxLayout()
         body2_temp_row.addWidget(self.body2_temp)
         body2_temp_row.addWidget(body2_temp_label)
 
-        body2_mass_label = QLabel("Mass")
+        body2_mass_label = QLabel("Mass [Kg]")
         body2_mass_label.setFixedWidth(58)
         body2_mass_row = QHBoxLayout()
         body2_mass_row.addWidget(self.body2_mass)
