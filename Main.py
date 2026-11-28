@@ -2,6 +2,8 @@ import sys
 
 from About import AboutWindow
 from Graph import GraphWindow
+from Body import Body
+from PySide6.QtCore import Qt, QTimer
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -27,6 +29,8 @@ class HeatTransfer(QWidget):
         # add other needed variables
         # initialize the timer
         self.setupUI()
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.timer_method)
 
     def setupUI(self):
         self.setWindowTitle("Heat Transfer Simulation")
@@ -188,12 +192,11 @@ class HeatTransfer(QWidget):
 
         time_label = QLabel("Time (s)")
         self.timer_display = QDoubleSpinBox()
-        self.timer_display.setRange(0.0, 1000000.0)
-        self.timer_display.setDecimals(2)
-        self.timer_display.setReadOnly(True)
-        self.timer_display.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.timer_display = QLabel("0.00")
         self.timer_display.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.timer_display.setFixedWidth(120)
+        self.timer_display.setStyleSheet("background-color: #ffffff; border: 1px solid #a6a6a6; padding: 5px;")
+        
 
         time_row = QHBoxLayout()
         time_row.addStretch()
@@ -315,6 +318,7 @@ class HeatTransfer(QWidget):
         self.body2_slider.valueChanged.connect(self.right_temperature_changed)
         self.body1_hcap.currentIndexChanged.connect(self.body1_material_changed)
         self.body2_hcap.currentIndexChanged.connect(self.body2_material_changed)
+        self.start_button.toggled.connect(self.start_stop_button_method)
 
     def show_about(self):
         self.about_window.show()
@@ -330,12 +334,32 @@ class HeatTransfer(QWidget):
     def right_temperature_changed(self, value):
         self.body2_temp.setText(f"{value:.1f} °C")
         red = int(value / 200 * 255)
+        self.body2_label.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
 
     def body1_material_changed(self):
         self.body1_hcap_value.setValue(self.body1_hcap.currentData())
 
     def body2_material_changed(self):
             self.body2_hcap_value.setValue(self.body2_hcap.currentData())
+    def start_stop_button_method(self, checked):
+        if checked:
+            self.body1 = Body(self.body1_mass.value(),self.body1_hcap_value.value(),self.body1_slider.value())
+            self.body2 = Body(self.body2_mass.value(), self.body2_hcap_value.value(), self.body2_slider.value())
+            self.timer.start(10)
+        else:
+            self.timer.stop()
+
+    def timer_method(self):
+        dt = 0.01
+        sigma = self.sigma.value()
+        i1 = sigma * (self.body2.temperature - self.body1.temperature)
+        i2 = -i1
+        q1 = i1 * dt
+        q2 = i2 * dt
+        t1 = self.body1.add_heat(q1)
+        t2 = self.body2.add_heat(q2)
+        self.body1_slider.setValue(int(t1))
+        self.body2_slider.setValue(int(t2))
 
 
 if __name__ == "__main__":
