@@ -1,4 +1,5 @@
 import sys
+
 from About import AboutWindow
 from Graph import GraphWindow
 
@@ -20,11 +21,11 @@ class HeatTransfer(QWidget):
     def __init__(self):
         super().__init__()
         # add other window variables here
+        self.about_window = AboutWindow()
+        self.graph_window = GraphWindow(self)
         # add other needed variables
         # initialize the timer
         self.setupUI()
-        self.about_window = AboutWindow()
-        self.graph_window = GraphWindow(self)
 
     def setupUI(self):
         self.setWindowTitle("Heat Transfer Simulation")
@@ -80,19 +81,17 @@ class HeatTransfer(QWidget):
         )
 
         material_options = [
-            "Water (4184 J/kg°C)",
-            "Aluminum (897 J/kg°C)",
-            "Copper (385 J/kg°C)",
-            "Iron (449 J/kg°C)",
-            "Steel (490 J/kg°C)",
-            "Glass (840 J/kg°C)",
-            "Wood (1700 J/kg°C)",
-            "Lead (128 J/kg°C)",
-            "Silver (235 J/kg°C)",
-            "Gold (129 J/kg°C)",
+            ("Water", 4184),
+            ("Aluminum", 897),
+            ("Copper", 385),
+            ("Iron", 449),
+            ("Steel", 490),
+            ("Glass", 840),
+            ("Wood", 1700),
+            ("Lead", 128),
+            ("Silver", 235),
+            ("Gold", 129),
         ]
-
-    
 
         # ---------- Body 1 ----------
         self.body1_label = QLabel()
@@ -121,9 +120,16 @@ class HeatTransfer(QWidget):
         self.body1_mass.setFixedWidth(128)
 
         self.body1_hcap = QComboBox()
-        self.body1_hcap.addItems(material_options)
+        for name, value in material_options:
+            self.body1_hcap.addItem(name, value)
         self.body1_hcap.setCurrentIndex(1)
         self.body1_hcap.setFixedWidth(190)
+
+        self.body1_hcap_value = QDoubleSpinBox()
+        self.body1_hcap_value.setRange(0.01, 100000.0)
+        self.body1_hcap_value.setDecimals(2)
+        self.body1_hcap_value.setValue(self.body1_hcap.currentData())
+        self.body1_hcap_value.setFixedWidth(128)
 
         body1_visuals = QHBoxLayout()
         body1_visuals.setSpacing(14)
@@ -148,12 +154,19 @@ class HeatTransfer(QWidget):
         body1_hcap_row.addWidget(body1_hcap_label)
         body1_hcap_row.addWidget(self.body1_hcap)
 
+        body1_hcap_value_label = QLabel("J/kg°C")
+        body1_hcap_value_label.setFixedWidth(70)
+        body1_hcap_value_row = QHBoxLayout()
+        body1_hcap_value_row.addWidget(body1_hcap_value_label)
+        body1_hcap_value_row.addWidget(self.body1_hcap_value)
+
         body1_layout = QVBoxLayout()
         body1_layout.setSpacing(12)
         body1_layout.addLayout(body1_visuals)
         body1_layout.addLayout(body1_temp_row)
         body1_layout.addLayout(body1_mass_row)
         body1_layout.addLayout(body1_hcap_row)
+        body1_layout.addLayout(body1_hcap_value_row)
         body1_layout.addStretch()
         body1_layout.setAlignment(body1_visuals, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
 
@@ -234,9 +247,16 @@ class HeatTransfer(QWidget):
         self.body2_mass.setFixedWidth(128)
 
         self.body2_hcap = QComboBox()
-        self.body2_hcap.addItems(material_options)
+        for name, value in material_options:
+            self.body2_hcap.addItem(name, value)
         self.body2_hcap.setCurrentIndex(2)
         self.body2_hcap.setFixedWidth(190)
+
+        self.body2_hcap_value = QDoubleSpinBox()
+        self.body2_hcap_value.setRange(0.01, 100000.0)
+        self.body2_hcap_value.setDecimals(2)
+        self.body2_hcap_value.setValue(self.body2_hcap.currentData())
+        self.body2_hcap_value.setFixedWidth(128)
 
         body2_visuals = QHBoxLayout()
         body2_visuals.setSpacing(14)
@@ -261,12 +281,19 @@ class HeatTransfer(QWidget):
         body2_hcap_row.addWidget(self.body2_hcap)
         body2_hcap_row.addWidget(body2_hcap_label)
 
+        body2_hcap_value_label = QLabel("J/kg°C")
+        body2_hcap_value_label.setFixedWidth(70)
+        body2_hcap_value_row = QHBoxLayout()
+        body2_hcap_value_row.addWidget(self.body2_hcap_value)
+        body2_hcap_value_row.addWidget(body2_hcap_value_label)
+
         body2_layout = QVBoxLayout()
         body2_layout.setSpacing(12)
         body2_layout.addLayout(body2_visuals)
         body2_layout.addLayout(body2_temp_row)
         body2_layout.addLayout(body2_mass_row)
         body2_layout.addLayout(body2_hcap_row)
+        body2_layout.addLayout(body2_hcap_value_row)
         body2_layout.addStretch()
         body2_layout.setAlignment(body2_visuals, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
 
@@ -279,12 +306,13 @@ class HeatTransfer(QWidget):
         main_layout.addLayout(body2_layout)
         self.setLayout(main_layout)
         self.resize(800, 450)
-        self.graph_button.clicked.connect(self.show_graph)
+
         self.about_button.clicked.connect(self.show_about)
-        
+        self.graph_button.clicked.connect(self.show_graph)
+
     def show_about(self):
         self.about_window.show()
-        
+
     def show_graph(self):
         self.graph_window.show()
 
