@@ -322,9 +322,13 @@ class HeatTransfer(QWidget):
 
     def left_temperature_changed(self, value):
         self.body1_temp.setText(f"{value:.1f} °C")
+        red = int(value / 200 * 255)
+        self.body1_label.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
 
     def right_temperature_changed(self, value):
         self.body2_temp.setText(f"{value:.1f} °C")
+        red = int(value / 200 * 255)
+        self.body2_label.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
 
 
 if __name__ == "__main__":
