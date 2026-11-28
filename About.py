@@ -10,6 +10,16 @@ class AboutWindow(QWidget):
         self.setWindowTitle('About Me')
         self.setGeometry(700, 100, 520, 300)
         self.setObjectName('aboutWindow')
+        self.setStyleSheet(
+            """
+            QWidget#aboutWindow {
+                background-color: #ffffff;
+            }
+            QLabel {
+                color: #111111;
+            }
+            """
+        )
 
         # --- תמונה ---
         self.my_picture = QLabel(self)
