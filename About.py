@@ -44,7 +44,7 @@ class AboutWindow(QWidget):
         self.linkedin.setOpenExternalLinks(True)
 
         # --- קישור git ---
-        self.git = QLabel('<a href="https://github.com/tavbu31/HW4-Q2.git" style="color: black;">git profile</a>', self)
+        self.git = QLabel('<a href="https://github.com/tavbu31/heat-transfer" style="color: black;">git profile</a>', self)
         self.git.setGeometry(220, 200, 280, 30)
         self.git.setObjectName('gitLabel')
         self.git.setOpenExternalLinks(True)

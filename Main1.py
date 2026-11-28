@@ -1,4 +1,5 @@
 import sys
+from About import AboutWindow
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -21,6 +22,7 @@ class HeatTransfer(QWidget):
         # add other needed variables
         # initialize the timer
         self.setupUI()
+        self.about_window = AboutWindow()
 
     def setupUI(self):
         self.setWindowTitle("Heat Transfer Simulation")
@@ -87,6 +89,8 @@ class HeatTransfer(QWidget):
             "Silver (235 J/kg°C)",
             "Gold (129 J/kg°C)",
         ]
+
+    
 
         # ---------- Body 1 ----------
         self.body1_label = QLabel()
@@ -273,6 +277,9 @@ class HeatTransfer(QWidget):
         main_layout.addLayout(body2_layout)
         self.setLayout(main_layout)
         self.resize(800, 450)
+        self.about_button.clicked.connect(self.show_about)
+    def show_about(self):
+            self.about_window.show()
 
 
 if __name__ == "__main__":
