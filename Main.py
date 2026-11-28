@@ -376,6 +376,10 @@ class HeatTransfer(QWidget):
         self.time_history.append(self.time)
         self.body1_temp_history.append(t1)
         self.body2_temp_history.append(t2)
+        #עצירה אוטומטית
+        if abs(t1 - t2) < 0.1:
+            self.start_button.setChecked(False)
+        
 
 
 if __name__ == "__main__":
