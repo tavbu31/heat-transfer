@@ -14,3 +14,16 @@ class Body:
             self.temperature = temperature
         else:
             print("Temperature must be 0 or above")
+
+    def add_heat(self, heat):
+        delta_t = heat / (self.mass * self.heat_capacity)
+        self.temperature = self.temperature + delta_t
+        return self.temperature
+
+
+
+
+if __name__ == "__main__":
+    body = Body(100, 0.15, 200)
+    print(body.add_heat(20))
+    print(body.add_heat(-40))
