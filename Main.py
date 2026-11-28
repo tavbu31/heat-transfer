@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPushButton,
     QSlider,
     QVBoxLayout,
@@ -40,6 +41,13 @@ class HeatTransfer(QWidget):
                 color: #111111;
             }
             QDoubleSpinBox {
+                color: #111111;
+                background-color: #ffffff;
+                border: 1px solid #a6a6a6;
+                padding: 5px;
+                min-height: 24px;
+            }
+            QLineEdit {
                 color: #111111;
                 background-color: #ffffff;
                 border: 1px solid #a6a6a6;
@@ -103,14 +111,11 @@ class HeatTransfer(QWidget):
         self.body1_slider.setValue(200)
         self.body1_slider.setFixedSize(24, 180)
 
-        self.body1_temp = QDoubleSpinBox()
-        self.body1_temp.setRange(0.0, 200.0)
-        self.body1_temp.setDecimals(1)
-        self.body1_temp.setSuffix(" °C")
-        self.body1_temp.setValue(200.0)
-        self.body1_temp.setReadOnly(True)
-        self.body1_temp.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.body1_temp = QLabel("200.0 °C")
+        self.body1_temp.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.body1_temp.setFixedWidth(132)
+        self.body1_temp.setStyleSheet("background-color: #ffffff; border: 1px solid #a6a6a6; padding: 5px;")
+        
 
         self.body1_mass = QDoubleSpinBox()
         self.body1_mass.setRange(0.01, 1000000.0)
@@ -187,6 +192,7 @@ class HeatTransfer(QWidget):
         self.timer_display.setDecimals(2)
         self.timer_display.setReadOnly(True)
         self.timer_display.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.timer_display.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.timer_display.setFixedWidth(120)
 
         time_row = QHBoxLayout()
@@ -230,13 +236,9 @@ class HeatTransfer(QWidget):
         self.body2_slider.setValue(0)
         self.body2_slider.setFixedSize(24, 180)
 
-        self.body2_temp = QDoubleSpinBox()
-        self.body2_temp.setRange(0.0, 200.0)
-        self.body2_temp.setDecimals(1)
-        self.body2_temp.setSuffix(" °C")
-        self.body2_temp.setValue(0.0)
+        self.body2_temp = QLineEdit("0.0 °C")
         self.body2_temp.setReadOnly(True)
-        self.body2_temp.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.body2_temp.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.body2_temp.setFixedWidth(132)
 
         self.body2_mass = QDoubleSpinBox()
@@ -309,12 +311,20 @@ class HeatTransfer(QWidget):
 
         self.about_button.clicked.connect(self.show_about)
         self.graph_button.clicked.connect(self.show_graph)
+        self.body1_slider.valueChanged.connect(self.left_temperature_changed)
+        self.body2_slider.valueChanged.connect(self.right_temperature_changed)
 
     def show_about(self):
         self.about_window.show()
 
     def show_graph(self):
         self.graph_window.show()
+
+    def left_temperature_changed(self, value):
+        self.body1_temp.setText(f"{value:.1f} °C")
+
+    def right_temperature_changed(self, value):
+        self.body2_temp.setText(f"{value:.1f} °C")
 
 
 if __name__ == "__main__":
