@@ -322,6 +322,7 @@ class HeatTransfer(QWidget):
         self.body1_hcap.currentIndexChanged.connect(self.body1_material_changed)
         self.body2_hcap.currentIndexChanged.connect(self.body2_material_changed)
         self.start_button.toggled.connect(self.start_stop_button_method)
+        
 
     def show_about(self):
         self.about_window.show()

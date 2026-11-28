@@ -74,3 +74,23 @@ class GraphWindow(QWidget):
         main_layout.addLayout(body_selection_layout)
         main_layout.addLayout(buttons_layout)
         self.setLayout(main_layout)
+
+    
+        self.draw_button.clicked.connect(self.draw_graph)
+        self.clear_button.clicked.connect(self.clear_graph)
+
+    def draw_graph(self):
+        times = self.main_window.time_history
+        if self.body_combo.currentText() == "Body 1":
+            temps = self.main_window.body1_temp_history
+        else:
+            temps = self.main_window.body2_temp_history
+        self.ax.plot(times, temps, label=self.body_combo.currentText())
+        self.ax.legend()
+        self.canvas.draw()
+
+    def clear_graph(self):
+        self.ax.clear()
+        self.canvas.draw()
+
+        
