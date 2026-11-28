@@ -345,6 +345,7 @@ class HeatTransfer(QWidget):
         if checked:
             self.body1 = Body(self.body1_mass.value(),self.body1_hcap_value.value(),self.body1_slider.value())
             self.body2 = Body(self.body2_mass.value(), self.body2_hcap_value.value(), self.body2_slider.value())
+            self.time = 0
             self.timer.start(10)
         else:
             self.timer.stop()
@@ -360,6 +361,8 @@ class HeatTransfer(QWidget):
         t2 = self.body2.add_heat(q2)
         self.body1_slider.setValue(int(t1))
         self.body2_slider.setValue(int(t2))
+        self.time = self.time + dt
+        self.timer_display.setText(f"{self.time:.2f}")
 
 
 if __name__ == "__main__":
