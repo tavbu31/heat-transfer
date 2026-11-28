@@ -1,4 +1,5 @@
 import sys
+import os
 
 from About import AboutWindow
 from Graph import GraphWindow

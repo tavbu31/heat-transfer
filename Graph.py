@@ -1,3 +1,4 @@
+import os
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 from PySide6.QtWidgets import (
@@ -51,7 +52,7 @@ class GraphWindow(QWidget):
         self.canvas = FigureCanvasQTAgg(self.figure)
         self.canvas.setStyleSheet("background-color: #1e293b;")
 
-        body_label = QLabel("Body")
+        body_label = QLabel("Select Body:")
         self.body_combo = QComboBox()
         self.body_combo.addItems(["Body 1", "Body 2"])
 
@@ -78,6 +79,7 @@ class GraphWindow(QWidget):
     
         self.draw_button.clicked.connect(self.draw_graph)
         self.clear_button.clicked.connect(self.clear_graph)
+        self.export_button.clicked.connect(self.export_csv)
 
     def draw_graph(self):
         times = self.main_window.time_history
@@ -92,5 +94,15 @@ class GraphWindow(QWidget):
     def clear_graph(self):
         self.ax.clear()
         self.canvas.draw()
+
+    def export_csv(self):
+        times = self.main_window.time_history
+        t1 = self.main_window.body1_temp_history
+        t2 = self.main_window.body2_temp_history
+        with open("results.csv", "w") as f:
+            f.write("Time (s),T1 (°C),T2 (°C)\n")
+            for i in range(len(times)):
+                f.write(f"{times[i]},{t1[i]},{t2[i]}\n")
+        os.startfile("results.csv")
 
         
