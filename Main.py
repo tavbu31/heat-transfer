@@ -313,6 +313,8 @@ class HeatTransfer(QWidget):
         self.graph_button.clicked.connect(self.show_graph)
         self.body1_slider.valueChanged.connect(self.left_temperature_changed)
         self.body2_slider.valueChanged.connect(self.right_temperature_changed)
+        self.body1_hcap.currentIndexChanged.connect(self.body1_material_changed)
+        self.body2_hcap.currentIndexChanged.connect(self.body2_material_changed)
 
     def show_about(self):
         self.about_window.show()
@@ -328,7 +330,12 @@ class HeatTransfer(QWidget):
     def right_temperature_changed(self, value):
         self.body2_temp.setText(f"{value:.1f} °C")
         red = int(value / 200 * 255)
-        self.body2_label.setStyleSheet(f"background-color: rgb({red}, 0, 0);")
+
+    def body1_material_changed(self):
+        self.body1_hcap_value.setValue(self.body1_hcap.currentData())
+
+    def body2_material_changed(self):
+            self.body2_hcap_value.setValue(self.body2_hcap.currentData())
 
 
 if __name__ == "__main__":
