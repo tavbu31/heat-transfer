@@ -1,0 +1,282 @@
+import sys
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QDoubleSpinBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSlider,
+    QVBoxLayout,
+    QWidget,
+)
+
+
+class HeatTransfer(QWidget):
+    def __init__(self):
+        super().__init__()
+        # add other window variables here
+        # add other needed variables
+        # initialize the timer
+        self.setupUI()
+
+    def setupUI(self):
+        self.setWindowTitle("Heat Transfer Simulation")
+        self.setStyleSheet(
+            """
+            QWidget {
+                color: #111111;
+                background-color: #eeeeee;
+                font-size: 14px;
+            }
+            QLabel {
+                color: #111111;
+            }
+            QDoubleSpinBox {
+                color: #111111;
+                background-color: #ffffff;
+                border: 1px solid #a6a6a6;
+                padding: 5px;
+                min-height: 24px;
+            }
+            QComboBox {
+                color: #111111;
+                background-color: #ffffff;
+                border: 1px solid #a6a6a6;
+                padding: 5px;
+                min-height: 24px;
+            }
+            QComboBox QAbstractItemView {
+                color: #111111;
+                background-color: #ffffff;
+                selection-background-color: #b7d9f2;
+            }
+            QSlider::groove:vertical {
+                background: #b7b7b7;
+                width: 7px;
+            }
+            QSlider::handle:vertical {
+                background: #4aa3df;
+                height: 14px;
+                margin: 0 -5px;
+                border: 1px solid #888888;
+            }
+            QPushButton {
+                color: #111111;
+                background-color: #dddddd;
+                border: 1px solid #777777;
+                padding: 7px 12px;
+            }
+            QPushButton:checked {
+                background-color: #bdbdbd;
+            }
+            """
+        )
+
+        material_options = [
+            "Water (4184 J/kg°C)",
+            "Aluminum (897 J/kg°C)",
+            "Copper (385 J/kg°C)",
+            "Iron (449 J/kg°C)",
+            "Steel (490 J/kg°C)",
+            "Glass (840 J/kg°C)",
+            "Wood (1700 J/kg°C)",
+            "Lead (128 J/kg°C)",
+            "Silver (235 J/kg°C)",
+            "Gold (129 J/kg°C)",
+        ]
+
+        # ---------- Body 1 ----------
+        self.body1_label = QLabel()
+        self.body1_label.setFixedSize(120, 180)
+        self.body1_label.setStyleSheet("background-color: #ff0000; border: 1px solid #cc0000;")
+
+        self.body1_slider = QSlider(Qt.Orientation.Vertical)
+        self.body1_slider.setRange(0, 200)
+        self.body1_slider.setValue(200)
+        self.body1_slider.setFixedSize(24, 180)
+
+        self.body1_temp = QDoubleSpinBox()
+        self.body1_temp.setRange(0.0, 200.0)
+        self.body1_temp.setDecimals(1)
+        self.body1_temp.setSuffix(" °C")
+        self.body1_temp.setValue(200.0)
+        self.body1_temp.setReadOnly(True)
+        self.body1_temp.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.body1_temp.setFixedWidth(132)
+
+        self.body1_mass = QDoubleSpinBox()
+        self.body1_mass.setRange(0.01, 1000000.0)
+        self.body1_mass.setDecimals(2)
+        self.body1_mass.setSuffix(" kg")
+        self.body1_mass.setValue(10.0)
+        self.body1_mass.setFixedWidth(128)
+
+        self.body1_hcap = QComboBox()
+        self.body1_hcap.addItems(material_options)
+        self.body1_hcap.setCurrentIndex(1)
+        self.body1_hcap.setFixedWidth(190)
+
+        body1_visuals = QHBoxLayout()
+        body1_visuals.setSpacing(14)
+        body1_visuals.addWidget(self.body1_slider)
+        body1_visuals.addWidget(self.body1_label)
+
+        body1_temp_label = QLabel("Temp.")
+        body1_temp_label.setFixedWidth(58)
+        body1_temp_row = QHBoxLayout()
+        body1_temp_row.addWidget(body1_temp_label)
+        body1_temp_row.addWidget(self.body1_temp)
+
+        body1_mass_label = QLabel("Mass")
+        body1_mass_label.setFixedWidth(58)
+        body1_mass_row = QHBoxLayout()
+        body1_mass_row.addWidget(body1_mass_label)
+        body1_mass_row.addWidget(self.body1_mass)
+
+        body1_hcap_label = QLabel("Material")
+        body1_hcap_label.setFixedWidth(70)
+        body1_hcap_row = QHBoxLayout()
+        body1_hcap_row.addWidget(body1_hcap_label)
+        body1_hcap_row.addWidget(self.body1_hcap)
+
+        body1_layout = QVBoxLayout()
+        body1_layout.setSpacing(12)
+        body1_layout.addLayout(body1_visuals)
+        body1_layout.addLayout(body1_temp_row)
+        body1_layout.addLayout(body1_mass_row)
+        body1_layout.addLayout(body1_hcap_row)
+        body1_layout.addStretch()
+        body1_layout.setAlignment(body1_visuals, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+
+        # ---------- Center: sigma, rod, buttons ----------
+        self.sigma = QDoubleSpinBox()
+        self.sigma.setRange(0.0, 1000000.0)
+        self.sigma.setDecimals(2)
+        self.sigma.setValue(1.0)
+        self.sigma.setFixedWidth(150)
+
+        rod_label = QLabel()
+        rod_label.setFixedSize(280, 28)
+        rod_label.setStyleSheet("background-color: #aaaaaa; border: 1px solid #888888;")
+
+        time_label = QLabel("Time (s)")
+        self.timer_display = QDoubleSpinBox()
+        self.timer_display.setRange(0.0, 1000000.0)
+        self.timer_display.setDecimals(2)
+        self.timer_display.setReadOnly(True)
+        self.timer_display.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.timer_display.setFixedWidth(120)
+
+        time_row = QHBoxLayout()
+        time_row.addStretch()
+        time_row.addWidget(time_label)
+        time_row.addWidget(self.timer_display)
+        time_row.addStretch()
+
+        sigma_layout = QVBoxLayout()
+        sigma_layout.addWidget(QLabel("Conductivity (sigma)"), alignment=Qt.AlignmentFlag.AlignHCenter)
+        sigma_layout.addWidget(self.sigma, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        self.start_button = QPushButton("Start")
+        self.start_button.setCheckable(True)
+        self.graph_button = QPushButton("Graphs")
+        self.about_button = QPushButton("About")
+        for button in (self.start_button, self.graph_button, self.about_button):
+            button.setFixedSize(112, 42)
+
+        buttons_layout = QVBoxLayout()
+        buttons_layout.addWidget(self.start_button, alignment=Qt.AlignmentFlag.AlignHCenter)
+        buttons_layout.addWidget(self.graph_button, alignment=Qt.AlignmentFlag.AlignHCenter)
+        buttons_layout.addWidget(self.about_button, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        center_layout = QVBoxLayout()
+        center_layout.addLayout(sigma_layout)
+        center_layout.addSpacing(25)
+        center_layout.addWidget(rod_label, alignment=Qt.AlignmentFlag.AlignHCenter)
+        center_layout.addSpacing(10)
+        center_layout.addLayout(time_row)
+        center_layout.addStretch()
+        center_layout.addLayout(buttons_layout)
+
+        # ---------- Body 2 ----------
+        self.body2_label = QLabel()
+        self.body2_label.setFixedSize(120, 180)
+        self.body2_label.setStyleSheet("background-color: #000000; border: 1px solid #222222;")
+
+        self.body2_slider = QSlider(Qt.Orientation.Vertical)
+        self.body2_slider.setRange(0, 200)
+        self.body2_slider.setValue(0)
+        self.body2_slider.setFixedSize(24, 180)
+
+        self.body2_temp = QDoubleSpinBox()
+        self.body2_temp.setRange(0.0, 200.0)
+        self.body2_temp.setDecimals(1)
+        self.body2_temp.setSuffix(" °C")
+        self.body2_temp.setValue(0.0)
+        self.body2_temp.setReadOnly(True)
+        self.body2_temp.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.body2_temp.setFixedWidth(132)
+
+        self.body2_mass = QDoubleSpinBox()
+        self.body2_mass.setRange(0.01, 1000000.0)
+        self.body2_mass.setDecimals(2)
+        self.body2_mass.setSuffix(" kg")
+        self.body2_mass.setValue(10.0)
+        self.body2_mass.setFixedWidth(128)
+
+        self.body2_hcap = QComboBox()
+        self.body2_hcap.addItems(material_options)
+        self.body2_hcap.setCurrentIndex(2)
+        self.body2_hcap.setFixedWidth(190)
+
+        body2_visuals = QHBoxLayout()
+        body2_visuals.setSpacing(14)
+        body2_visuals.addWidget(self.body2_label)
+        body2_visuals.addWidget(self.body2_slider)
+
+        body2_temp_label = QLabel("Temp.")
+        body2_temp_label.setFixedWidth(58)
+        body2_temp_row = QHBoxLayout()
+        body2_temp_row.addWidget(self.body2_temp)
+        body2_temp_row.addWidget(body2_temp_label)
+
+        body2_mass_label = QLabel("Mass")
+        body2_mass_label.setFixedWidth(58)
+        body2_mass_row = QHBoxLayout()
+        body2_mass_row.addWidget(self.body2_mass)
+        body2_mass_row.addWidget(body2_mass_label)
+
+        body2_hcap_label = QLabel("Material")
+        body2_hcap_label.setFixedWidth(70)
+        body2_hcap_row = QHBoxLayout()
+        body2_hcap_row.addWidget(self.body2_hcap)
+        body2_hcap_row.addWidget(body2_hcap_label)
+
+        body2_layout = QVBoxLayout()
+        body2_layout.setSpacing(12)
+        body2_layout.addLayout(body2_visuals)
+        body2_layout.addLayout(body2_temp_row)
+        body2_layout.addLayout(body2_mass_row)
+        body2_layout.addLayout(body2_hcap_row)
+        body2_layout.addStretch()
+        body2_layout.setAlignment(body2_visuals, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+
+        # ---------- Main layout ----------
+        main_layout = QHBoxLayout()
+        main_layout.setContentsMargins(18, 14, 18, 14)
+        main_layout.setSpacing(0)
+        main_layout.addLayout(body1_layout)
+        main_layout.addLayout(center_layout)
+        main_layout.addLayout(body2_layout)
+        self.setLayout(main_layout)
+        self.resize(800, 450)
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = HeatTransfer()
+    window.show()
+    sys.exit(app.exec())
